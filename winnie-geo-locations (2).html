@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winnie — pMax Geo Locations</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f0ede8;font-family:'Georgia',serif;min-height:100vh}
+.app{max-width:960px;margin:0 auto;padding:32px 24px}
+.app-title{font-size:28px;font-weight:700;color:#111;letter-spacing:-.5px}
+.app-sub{font-size:13px;color:#666;margin-top:4px;font-family:sans-serif}
+.ver-tag{display:inline-block;background:#e8e4de;border:1px solid #d0ccc5;border-radius:4px;font-size:11px;padding:1px 8px;color:#888;font-family:monospace;margin-top:6px}
+
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.mode-card{background:#fff;border:1.5px solid #e0dcd6;border-radius:12px;padding:20px;cursor:pointer;text-align:center;transition:all .15s}
+.mode-card.active{border-color:#4a90d9;background:#eef5fd}
+.mc-icon{font-size:20px;margin-bottom:6px}
+.mode-card.active .mc-icon{color:#4a90d9}
+.mode-card.inactive .mc-icon{color:#aaa}
+.mc-title{font-size:14px;font-weight:600;font-family:sans-serif}
+.mode-card.active .mc-title{color:#4a90d9}
+.mode-card.inactive .mc-title{color:#555}
+.mc-sub{font-size:11px;color:#888;margin-top:3px;font-family:sans-serif}
+
+.plat-bar{display:flex;align-items:center;gap:0;background:#fff;border:1.5px solid #e0dcd6;border-radius:10px;overflow:hidden;margin-bottom:20px;font-family:sans-serif}
+.plat-btn{flex:1;padding:11px 16px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;color:#999}
+.plat-btn.active-g{background:#4a90d9;color:#fff}
+.plat-btn.active-b{background:#0f7b3f;color:#fff}
+.plat-btn:not(.active-g):not(.active-b):hover{background:#f5f2ee;color:#333}
+.plat-sep{width:1.5px;background:#e0dcd6;align-self:stretch}
+
+.stepper{display:flex;align-items:center;gap:6px;margin-bottom:20px;font-family:sans-serif}
+.stp{display:flex;align-items:center;gap:7px;font-size:13px;color:#999}
+.stp.on{color:#4a90d9;font-weight:600}
+.stp.done{color:#27ae60}
+.snum{width:24px;height:24px;border-radius:50%;border:1.5px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.stp.on .snum{background:#4a90d9;color:#fff;border-color:#4a90d9}
+.stp.done .snum{background:#27ae60;color:#fff;border-color:#27ae60}
+.sarrow{color:#ccc;font-size:14px;margin:0 2px}
+
+.card{background:#fff;border-radius:14px;padding:24px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04)}
+.sec-title{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#999;margin-bottom:8px;font-family:sans-serif}
+.sec-title.hl{color:#e67e22}
+
+.upload-grid{display:grid;gap:12px}
+.upload-grid.g2{grid-template-columns:1fr 1fr}
+.dz{border:1.5px dashed #d0ccc5;border-radius:10px;padding:20px 16px;text-align:center;cursor:pointer;transition:all .15s;background:#fafaf8}
+.dz:hover{border-color:#aaa;background:#f5f2ee}
+.dz.loaded{border-style:solid;border-color:#27ae60;background:#f0faf3}
+.dz.drag{border-color:#4a90d9;background:#eef5fd}
+.dz .dico{font-size:20px;margin-bottom:6px;color:#bbb}
+.dz.loaded .dico{color:#27ae60}
+.dz .dlbl{font-size:12px;font-weight:600;color:#999;font-family:sans-serif}
+.dz.loaded .dlbl{color:#27ae60}
+.dz .dsub{font-size:11px;color:#bbb;margin-top:2px;font-family:sans-serif}
+
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 12px;border-radius:999px;font-family:sans-serif;font-weight:500}
+.pill.fx{background:#fdecea;border:1px solid #f5c6c2;color:#c0392b}
+.pill.cu{background:#fef3e2;border:1px solid #f5dba5;color:#d68910}
+.pill-x{cursor:pointer;opacity:.6;font-size:14px}.pill-x:hover{opacity:1}
+
+.btn-black{background:#111;color:#fff;border:none;border-radius:8px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-family:sans-serif}
+.btn-black:disabled{opacity:.35;cursor:not-allowed}
+.btn-black:hover:not(:disabled){background:#333}
+.btn-outline{background:#fff;color:#111;border:1.5px solid #ccc;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:500;cursor:pointer;font-family:sans-serif}
+.btn-outline:hover{background:#f5f2ee}
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+
+.val-banner{border-radius:8px;padding:12px 16px;font-size:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-family:sans-serif}
+.val-banner.ok{background:#f0faf3;border:1px solid #a9dfbf;color:#1e8449}
+.val-banner.err{background:#fdecea;border:1px solid #f5c6c2;color:#c0392b}
+.val-banner.info{background:#eef5fd;border:1px solid #c8dff5;color:#2471a3}
+
+.metrics{display:flex;border:1px solid #e8e4de;border-radius:10px;overflow:hidden;margin-bottom:16px;background:#fff}
+.metric{flex:1;padding:14px 12px;text-align:center;border-right:1px solid #e8e4de}
+.metric:last-child{border-right:none}
+.mv{font-size:24px;font-weight:700;font-family:sans-serif;line-height:1;color:#111}
+.mv.gr{color:#27ae60}.mv.rd{color:#e74c3c}.mv.bl{color:#2980b9}.mv.wn{color:#e67e22}
+.ml{font-size:10px;color:#999;margin-top:4px;text-transform:uppercase;letter-spacing:.5px;font-family:sans-serif}
+
+.diff2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.dbox{border-radius:10px;overflow:hidden;border:1px solid #e8e4de}
+.dbox-hd{padding:9px 14px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;font-family:sans-serif}
+.dbox.add .dbox-hd{background:#f0faf3;color:#1e8449;border-bottom:1px solid #a9dfbf}
+.dbox.rem .dbox-hd{background:#fdecea;color:#c0392b;border-bottom:1px solid #f5c6c2}
+.dbox-body{max-height:150px;overflow-y:auto;background:#fff}
+.ditem{font-size:12px;padding:5px 14px;border-bottom:1px solid #f5f2ee;font-family:monospace;color:#555}
+.ditem:last-child{border:none}
+
+.prev-wrap{border:1px solid #e8e4de;border-radius:10px;overflow:hidden;margin-bottom:16px}
+.prev-hd{display:grid;grid-template-columns:2fr 56px 76px 2fr;padding:9px 14px;background:#f5f2ee;font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;font-family:sans-serif}
+.prev-scroll{max-height:150px;overflow-y:auto}
+.prev-row{display:grid;grid-template-columns:2fr 56px 76px 2fr;padding:7px 14px;border-top:1px solid #f5f2ee;font-size:12px;font-family:sans-serif;color:#333}
+.prev-row .mn{font-family:monospace;color:#666}
+.prev-row .zp{font-family:monospace;color:#2980b9}
+.prev-row .og{color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.camp-list-wrap{border:1px solid #e8e4de;border-radius:10px;overflow:hidden;margin-bottom:14px}
+.camp-list-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f5f2ee;border-bottom:1px solid #e8e4de}
+.camp-list-hd span{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#999;font-family:sans-serif}
+.copy-btn{font-size:11px;font-weight:600;color:#2980b9;background:none;border:1px solid #c8dff5;border-radius:6px;padding:3px 10px;cursor:pointer;font-family:sans-serif}
+.copy-btn:hover{background:#eef5fd}
+.camp-list-body{padding:8px 0;max-height:200px;overflow-y:auto;background:#fff}
+.camp-line{font-size:12px;font-family:monospace;color:#333;padding:5px 14px;border-bottom:1px solid #f5f2ee;display:flex;align-items:center;justify-content:space-between}
+.camp-line:last-child{border:none}
+.cl-adds{font-size:11px;font-weight:600;color:#27ae60}
+.cl-rems{font-size:11px;font-weight:600;color:#e74c3c}
+.cl-meta{display:flex;gap:8px}
+
+.dl-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:4px}
+.dl-card{background:#fff;border:1.5px solid #e8e4de;border-radius:12px;padding:16px 14px;text-align:center;cursor:pointer;transition:all .15s}
+.dl-card:hover{border-color:#aaa;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.dl-card .dci{font-size:22px;color:#999;margin-bottom:8px}
+.dl-card h3{font-size:13px;font-weight:700;color:#111;margin-bottom:3px;font-family:sans-serif}
+.dl-card p{font-size:11px;color:#999;font-family:sans-serif}
+.dl-card .dc-btn{margin-top:10px;font-size:11px;color:#555;padding-top:8px;border-top:1px solid #f0ede8;display:flex;align-items:center;justify-content:center;gap:5px;font-family:sans-serif;font-weight:600}
+
+.prog-wrap{border:1px solid #e8e4de;border-radius:12px;padding:36px 24px;text-align:center;background:#fff;margin-bottom:14px}
+.prog-title{font-size:16px;font-weight:700;color:#111;margin-bottom:6px;font-family:sans-serif}
+.prog-city{font-size:12px;color:#999;font-family:monospace;margin-bottom:16px;min-height:18px}
+.prog-track{height:4px;background:#e8e4de;border-radius:2px;overflow:hidden;max-width:400px;margin:0 auto}
+.prog-fill{height:100%;background:#111;border-radius:2px;transition:width .3s}
+.prog-hint{font-size:11px;color:#bbb;margin-top:10px;font-family:sans-serif}
+
+.notice{background:#eef5fd;border:1px solid #c8dff5;border-radius:8px;padding:10px 14px;font-size:12px;color:#2471a3;font-family:sans-serif;margin-bottom:14px}
+.divider{height:1px;background:#e8e4de;margin:16px 0}
+.err-box{background:#fdecea;border:1px solid #f5c6c2;border-radius:10px;padding:14px;margin-top:12px;font-family:sans-serif}
+.err-box h4{font-size:11px;font-weight:700;color:#c0392b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.err-item{font-size:12px;font-family:monospace;color:#c0392b;opacity:.8;padding:2px 0}
+
+/* Cache panel */
+.cache-bar{background:#fff;border:1px solid #e8e4de;border-radius:10px;padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;font-family:sans-serif;font-size:12px;color:#666}
+.cache-bar strong{color:#111}
+.cache-bar .cb-btns{margin-left:auto;display:flex;gap:8px}
+.cache-bar button{font-size:11px;font-weight:600;background:none;border:1px solid #d0ccc5;border-radius:6px;padding:3px 10px;cursor:pointer;color:#555}
+.cache-bar button:hover{background:#f5f2ee}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="app-title">Winnie — pMax Geo Locations</div>
+  <div class="app-sub">Generate location targets for Google Ads Editor and Microsoft/Bing Ads from partner exports.</div>
+  <div class="ver-tag">v6.0</div>
+
+  <!-- MODE -->
+  <div class="mode-row">
+    <div class="mode-card active" id="mode-full" onclick="setMode('full')">
+      <div class="mc-icon"><i class="ti ti-world"></i></div>
+      <div class="mc-title">Full generation</div>
+      <div class="mc-sub">All locations from scratch</div>
+    </div>
+    <div class="mode-card inactive" id="mode-diff" onclick="setMode('diff')">
+      <div class="mc-icon"><i class="ti ti-refresh"></i></div>
+      <div class="mc-title">Diff mode — Update</div>
+      <div class="mc-sub">Detect changes · list campaigns to clear</div>
+    </div>
+  </div>
+
+  <!-- STEP 0 -->
+  <div id="v0">
+    <div class="stepper">
+      <div class="stp on" id="s0"><div class="snum">1</div>Load files</div>
+      <div class="sarrow">›</div>
+      <div class="stp" id="s1"><div class="snum">2</div>Summary &amp; diff</div>
+      <div class="sarrow">›</div>
+      <div class="stp" id="s2"><div class="snum">3</div>Geocode</div>
+      <div class="sarrow">›</div>
+      <div class="stp" id="s3"><div class="snum">4</div>Download</div>
+    </div>
+    <div class="card">
+      <div class="sec-title" style="margin-bottom:10px">New export</div>
+      <div class="upload-grid g2" style="margin-bottom:14px">
+        <div>
+          <div class="sec-title" style="margin-bottom:6px">Partners CSV *</div>
+          <div class="dz" id="dz-new" onclick="document.getElementById('f-new').click()" ondragover="dg(event,'dz-new',1)" ondragleave="dg(event,'dz-new',0)" ondrop="dp(event,'new')">
+            <input type="file" id="f-new" accept=".csv" style="display:none" onchange="lf('new',this)">
+            <div class="dico"><i class="ti ti-clipboard-list"></i></div>
+            <div class="dlbl" id="nl-new">YYYY-MM-DD-partners.csv</div>
+            <div class="dsub">Location · State · Organizations</div>
+          </div>
+        </div>
+        <div>
+          <div class="sec-title" style="margin-bottom:6px">Zip Codes CSV <span style="font-weight:400;color:#bbb">(optional)</span></div>
+          <div class="dz" id="dz-zip" onclick="document.getElementById('f-zip').click()" ondragover="dg(event,'dz-zip',1)" ondragleave="dg(event,'dz-zip',0)" ondrop="dp(event,'zip')">
+            <input type="file" id="f-zip" accept=".csv" style="display:none" onchange="lf('zip',this)">
+            <div class="dico"><i class="ti ti-file-spreadsheet"></i></div>
+            <div class="dlbl" id="nl-zip">Zip Codes MM-DD.csv</div>
+            <div class="dsub">Location · Postal Code · Organizations</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="prev-section" style="display:none;margin-bottom:14px">
+        <div class="sec-title hl" style="margin-bottom:10px">Previous export — required for diff</div>
+        <div class="upload-grid g2">
+          <div>
+            <div class="sec-title" style="margin-bottom:6px">Previous partners</div>
+            <div class="dz" id="dz-prev" onclick="document.getElementById('f-prev').click()" ondragover="dg(event,'dz-prev',1)" ondragleave="dg(event,'dz-prev',0)" ondrop="dp(event,'prev')">
+              <input type="file" id="f-prev" accept=".csv" style="display:none" onchange="lf('prev',this)">
+              <div class="dico"><i class="ti ti-history"></i></div>
+              <div class="dlbl" id="nl-prev">Previous partners CSV</div>
+              <div class="dsub">Last month's export</div>
+            </div>
+          </div>
+          <div>
+            <div class="sec-title" style="margin-bottom:6px">Previous zip codes</div>
+            <div class="dz" id="dz-pzip" onclick="document.getElementById('f-pzip').click()" ondragover="dg(event,'dz-pzip',1)" ondragleave="dg(event,'dz-pzip',0)" ondrop="dp(event,'pzip')">
+              <input type="file" id="f-pzip" accept=".csv" style="display:none" onchange="lf('pzip',this)">
+              <div class="dico"><i class="ti ti-history"></i></div>
+              <div class="dlbl" id="nl-pzip">Previous zip codes CSV</div>
+              <div class="dsub">partners-by-location previous</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div style="margin-bottom:14px">
+        <div class="sec-title" style="margin-bottom:8px">Exclusions</div>
+        <div class="pills" id="fpills" style="margin-bottom:10px"></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <input id="exinp" type="text" placeholder="Add exclusion..." style="border:1px solid #d9d4cd;border-radius:999px;padding:6px 14px;font-size:13px;font-family:sans-serif;background:#fafaf8;color:#111;outline:none;min-width:180px" onkeydown="if(event.key==='Enter')addEx()">
+          <button onclick="addEx()" class="btn-outline" style="border-radius:999px;padding:6px 16px;font-size:13px">+ Add</button>
+        </div>
+        <div class="pills" id="epills" style="margin-top:8px"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="btn-row">
+        <button class="btn-black" id="btnproc" onclick="doProcess()" disabled><i class="ti ti-player-play"></i> Process cities</button>
+        <span id="modehint" style="font-size:12px;color:#27ae60;font-family:sans-serif"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST-LOAD -->
+  <div id="post-load" style="display:none">
+    <div class="cache-bar">
+      <i class="ti ti-database"></i>
+      <span>Geocode cache: <strong id="cache-count">0</strong> cities stored</span>
+      <div class="cb-btns">
+        <button onclick="exportCache()"><i class="ti ti-download"></i> Export cache</button>
+        <button onclick="document.getElementById('f-cache').click()"><i class="ti ti-upload"></i> Import cache</button>
+        <input type="file" id="f-cache" accept=".json" style="display:none" onchange="importCache(this)">
+      </div>
+    </div>
+
+    <div class="plat-bar">
+      <button class="plat-btn active-g" id="pb-g" onclick="setPlat('G')">
+        <i class="ti ti-brand-google"></i> Google Ads
+      </button>
+      <div class="plat-sep"></div>
+      <button class="plat-btn" id="pb-b" onclick="setPlat('B')">
+        <i class="ti ti-brand-windows"></i> Microsoft / Bing
+      </button>
+    </div>
+
+    <div class="stepper">
+      <div class="stp on" id="ps1"><div class="snum">2</div>Summary &amp; diff</div>
+      <div class="sarrow">›</div>
+      <div class="stp" id="ps2"><div class="snum">3</div>Geocode</div>
+      <div class="sarrow">›</div>
+      <div class="stp" id="ps3"><div class="snum">4</div>Download</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div id="v1">
+      <div class="card">
+        <div class="val-banner info" id="valbar"></div>
+        <div class="metrics" id="metrics"></div>
+        <div class="diff2" id="diffgrid" style="display:none"></div>
+        <div class="prev-wrap">
+          <div class="prev-hd"><div>City</div><div>State</div><div>Zip</div><div>Valid partners</div></div>
+          <div class="prev-scroll" id="prevbody"></div>
+        </div>
+      </div>
+
+      <div class="card" id="camp-card">
+        <div class="camp-list-wrap">
+          <div class="camp-list-hd">
+            <span id="camp-list-title">Affected campaigns</span>
+            <button class="copy-btn" onclick="copyCamps('camp-list-body')"><i class="ti ti-copy"></i> Copy list</button>
+          </div>
+          <div class="camp-list-body" id="camp-list-body"></div>
+        </div>
+        <div class="sec-title" style="margin-bottom:10px">Download now (no geocode needed)</div>
+        <div class="dl-grid2">
+          <div class="dl-card" onclick="dlAffected()">
+            <div class="dci"><i class="ti ti-list-check"></i></div>
+            <h3>Affected campaigns</h3>
+            <p id="dlasub">—</p>
+            <div class="dc-btn"><i class="ti ti-download"></i> Download CSV</div>
+          </div>
+          <div class="dl-card" onclick="dlFiltered()">
+            <div class="dci"><i class="ti ti-filter"></i></div>
+            <h3>Filtered partners</h3>
+            <p id="dlfsub">—</p>
+            <div class="dc-btn"><i class="ti ti-download"></i> Download CSV</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="notice"><i class="ti ti-info-circle"></i> Geocoding is required to generate Google and Bing location CSVs. Cities already in cache are skipped automatically.</div>
+        <div class="btn-row">
+          <button class="btn-outline" onclick="backToLoad()">← Back</button>
+          <button class="btn-black" onclick="doGeocode()"><i class="ti ti-world"></i> <span id="geolbl">Geocode</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="v2" style="display:none">
+      <div class="card">
+        <div class="prog-wrap">
+          <div class="prog-title" id="gtitle">Geocoding...</div>
+          <div class="prog-city" id="gcity">—</div>
+          <div class="prog-track"><div class="prog-fill" id="gbar" style="width:0%"></div></div>
+          <div class="prog-hint" id="ghint">Cache active — already resolved cities are skipped</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="v3" style="display:none">
+      <div class="card">
+        <div class="val-banner info" id="dlvalbar" style="display:none"></div>
+        <div class="metrics" id="dlmetrics"></div>
+
+        <div class="camp-list-wrap" style="margin-bottom:14px">
+          <div class="camp-list-hd">
+            <span id="dl-camp-title">Affected campaigns</span>
+            <button class="copy-btn" onclick="copyCamps('dl-camp-body')"><i class="ti ti-copy"></i> Copy list</button>
+          </div>
+          <div class="camp-list-body" id="dl-camp-body"></div>
+        </div>
+
+        <div class="sec-title" style="margin-bottom:10px">Downloads</div>
+        <div id="dl-cards-wrap"></div>
+        <div id="errwrap"></div>
+        <div class="divider"></div>
+        <div class="btn-row">
+          <button class="btn-outline" onclick="resetAll()"><i class="ti ti-refresh"></i> New update</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CAMPAIGN CONFIG ──
+const GC={
+  "Performance Max - Georgia":               {states:["GA"],radius:8,zipOnly:true},
+  "Performance Max - New York":              {states:["NY"],radius:8,zipOnly:true},
+  "Performance Max - Ohio - Kentucky":       {states:["OH","KY"],radius:8},
+  "Performance Max - Massachusetts":         {states:["MA"],radius:6},
+  "Performance Max - North South Carolina":  {states:["NC","SC"],radius:5},
+  "Performance Max - Florida":               {states:["FL"],radius:8},
+  "Performance Max - Tennessee":             {states:["TN"],radius:8},
+  "Performance Max - Michigan":              {states:["MI"],radius:5},
+  "Performance Max - Minnesota - Wisconsin": {states:["MN","WI"],radius:5},
+  "Performance Max - Illinois - Indiana":    {states:["IL","IN"],radius:8},
+  "Performance Max - DMV":                   {states:["VA","MD","DC"],radius:8},
+  "Performance Max - New Jersey":            {states:["NJ"],radius:8},
+  "Performance Max - Connecticut":           {states:["CT"],radius:8},
+  "Performance Max - Missouri":              {states:["MO"],radius:6},
+  "Performance Max - Texas":                 {states:["TX"],radius:5,zipMetro:{austin:3,houston:3,dallas:3}},
+  "Performance Max - California":            {states:["CA"],radius:8},
+  "Performance Max - Washington":            {states:["WA"],radius:6},
+  "Performance Max - Arizona":               {states:["AZ"],radius:8,zipMetro:{phoenix:2}},
+  "Performance Max - Colorado":              {states:["CO"],radius:5},
+  "Performance Max - Pennsylvania":          {states:["PA"],radius:8},
+  "Performance Max - Cities":               {states:["AL","AK","AR","DE","HI","IA","ID","KS","LA","ME","MS","MT","ND","NE","NH","NM","NV","OK","OR","RI","SD","UT","VT"],radius:5},
+};
+const BC={
+  "Statewide - Georgia - Phrase":              {states:["GA"],radius:5},
+  "Statewide - California - Exact":            {states:["CA"],radius:10},
+  "Statewide - California - Phrase":           {states:["CA"],radius:10},
+  "Statewide - Texas - Exact":                 {states:["TX"],radius:10},
+  "Statewide - Texas - Phrase":                {states:["TX"],radius:10},
+  "Statewide - Colorado - Phrase":             {states:["CO"],radius:7},
+  "Statewide - Ohio - Phrase":                 {states:["OH"],radius:8},
+  "Statewide - Florida - Mix":                 {states:["FL"],radius:8},
+  "Statewide - District DMV - Phrase":         {states:["VA","MD","DC"],radius:8},
+  "Statewide - Illinois - Phrase":             {states:["IL"],radius:8},
+  "Statewide - North South Carolina - Phrase": {states:["NC","SC"],radius:8},
+  "Statewide - NY & NJ & PA & MA - Phrase":    {states:["NY","NJ","PA","MA"],radius:8},
+  "Cities - US - Exact":  {states:["AL","AK","AR","CT","DE","HI","IA","ID","IN","KS","KY","MI","MN","MO","MS","MT","ND","NE","NH","NM","NV","OK","OR","RI","SD","TN","UT","WA","WI","VT"],radius:8},
+  "Cities - US - Phrase": {states:["AL","AK","AR","CT","DE","HI","IA","ID","IN","KS","KY","MI","MN","MO","MS","MT","ND","NE","NH","NM","NV","OK","OR","RI","SD","TN","UT","WA","WI","VT"],radius:8},
+};
+const S2G={},S2B={};
+Object.entries(GC).forEach(([n,c])=>c.states.forEach(s=>{if(!S2G[s])S2G[s]=[];S2G[s].push(n)}));
+Object.entries(BC).forEach(([n,c])=>c.states.forEach(s=>{if(!S2B[s])S2B[s]=[];S2B[s].push(n)}));
+
+const FIXEX=["RIGHT_AT_SCHOOL","FUSION_ACADEMY","SYLVAN","ID_TECH_CAMPS"];
+let extraEx=[],mode='full',plat='G';
+let files={new:null,zip:null,prev:null,pzip:null};
+let newEnt=[],prevEnt=[],diffData=null,geoRes=null,affectedAll=[];
+
+// ── GEOCACHE: localStorage for persistence across reloads ──
+const CACHE_KEY='winnie_geo_cache_v1';
+let geoCache={};
+
+function loadCache(){
+  try{
+    const raw=localStorage.getItem(CACHE_KEY);
+    if(raw){geoCache=JSON.parse(raw);}
+  }catch(e){geoCache={};}
+  updateCacheCount();
+}
+function saveCache(){
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify(geoCache));}catch(e){}
+  updateCacheCount();
+}
+function updateCacheCount(){
+  const el=document.getElementById('cache-count');
+  if(el)el.textContent=Object.keys(geoCache).length;
+}
+function exportCache(){
+  const blob=new Blob([JSON.stringify(geoCache,null,2)],{type:'application/json'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='winnie-geocache.json';a.click();URL.revokeObjectURL(u);
+}
+function importCache(inp){
+  if(!inp.files[0])return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      geoCache={...geoCache,...data};
+      saveCache();
+      alert('Cache imported: '+Object.keys(data).length+' cities added.');
+    }catch(e){alert('Invalid cache file.');}
+  };
+  r.readAsText(inp.files[0]);
+}
+loadCache();
+
+// ── MODE ──
+function setMode(m){
+  mode=m;
+  ['full','diff'].forEach(x=>{
+    const el=document.getElementById('mode-'+x);
+    el.className='mode-card '+(x===m?'active':'inactive');
+    el.querySelector('.mc-title').style.color=x===m?'#4a90d9':'#555';
+    el.querySelector('.mc-icon').style.color=x===m?'#4a90d9':'#aaa';
+  });
+  document.getElementById('prev-section').style.display=m==='diff'?'block':'none';
+}
+
+// ── PLATFORM ──
+function setPlat(p){
+  plat=p;
+  document.getElementById('pb-g').className='plat-btn'+(p==='G'?' active-g':'');
+  document.getElementById('pb-b').className='plat-btn'+(p==='B'?' active-b':'');
+  renderCampList();
+  if(geoRes)renderDownload();
+}
+
+// ── EXCLUSIONS ──
+(function(){document.getElementById('fpills').innerHTML=FIXEX.map(e=>`<span class="pill fx">✕ ${e}</span>`).join('');})();
+function renderExPills(){document.getElementById('epills').innerHTML=extraEx.map((e,i)=>`<span class="pill cu">✕ ${e} <span class="pill-x" onclick="rmEx(${i})">×</span></span>`).join('');}
+function addEx(){const v=document.getElementById('exinp').value.trim().toUpperCase();if(v&&!extraEx.includes(v)){extraEx.push(v);renderExPills();}document.getElementById('exinp').value='';}
+function rmEx(i){extraEx.splice(i,1);renderExPills();}
+
+// ── FILE HANDLING ──
+function dg(e,id,on){e.preventDefault();document.getElementById(id).classList.toggle('drag',!!on);}
+function dp(e,k){e.preventDefault();document.getElementById('dz-'+k).classList.remove('drag');const f=e.dataTransfer.files[0];if(f)rf(k,f);}
+function lf(k,inp){if(inp.files[0])rf(k,inp.files[0]);}
+function rf(k,f){const r=new FileReader();r.onload=ev=>{files[k]={name:f.name,content:ev.target.result};document.getElementById('dz-'+k).classList.add('loaded');document.getElementById('nl-'+k).textContent=f.name;checkReady();};r.readAsText(f);}
+function checkReady(){document.getElementById('btnproc').disabled=!files.new;document.getElementById('modehint').textContent=(files.prev||files.pzip)?'✓ Diff active:':'';}
+
+// ── CSV PARSING ──
+function parseCSV(txt){
+  const lines=txt.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n'),rows=[];
+  for(const line of lines){if(!line.trim())continue;const cols=[];let inQ=false,cur='';for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===','&&!inQ){cols.push(cur);cur='';}else cur+=c;}cols.push(cur);rows.push(cols);}
+  return rows;
+}
+function csv2obj(txt){const rows=parseCSV(txt);if(rows.length<2)return[];const h=rows[0].map(x=>x.trim());return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||'').trim());return o;});}
+function parseOrgs(s){if(!s)return[];const re=/([^,(]+)\s*\(\d+\)/g,out=[];let m;while((m=re.exec(s))!==null)out.push(m[1].trim());return out;}
+function isInst(n){return n&&!/[a-z]/.test(n.trim());}
+function isExcl(n){const u=n.toUpperCase().replace(/\s+/g,'_');for(const e of FIXEX)if(u.includes(e))return true;for(const e of extraEx)if(u.includes(e)||u.replace(/_/g,' ').includes(e.replace(/_/g,' ')))return true;return false;}
+function buildZM(rows){const zm={};for(const r of rows){const l=(r['Location']||'').trim(),z=(r['Postal Code']||'').trim(),o=(r['Organizations']||'').trim();if(l&&z){if(!zm[l])zm[l]=[];zm[l].push({zip:z.padStart(5,'0'),orgsRaw:o});}}return zm;}
+function needsZipExpansion(city,state){
+  const camps=S2G[state];if(!camps)return false;
+  const cfg=GC[camps[0]];
+  if(cfg.zipOnly)return true;
+  if(cfg.zipMetro){const cl=city.toLowerCase();for(const m of Object.keys(cfg.zipMetro))if(cl.includes(m))return true;}
+  return false;
+}
+function processPartners(rows,zm){
+  const out=[];
+  for(const r of rows){const loc=(r['Location']||'').trim();if(!loc)continue;const m=loc.match(/^(.+),\s*([A-Z]{2})$/);if(!m)continue;const city=m[1].trim(),state=m[2];
+    const zipEntries=zm[loc]||[];
+    if(needsZipExpansion(city,state)&&zipEntries.length>0){
+      for(const ze of zipEntries){
+        const orgs=parseOrgs(ze.orgsRaw);const valid=orgs.filter(o=>isInst(o)&&!isExcl(o));
+        out.push({loc,city,state,zip:ze.zip,diffKey:loc+'|'+ze.zip,validOrgs:valid,orgs,included:valid.length>0});
+      }
+    } else {
+      const firstZip=zipEntries.length?zipEntries[0].zip:null;
+      const orgs=parseOrgs(r['Organizations']||'');const valid=orgs.filter(o=>isInst(o)&&!isExcl(o));
+      out.push({loc,city,state,zip:firstZip,diffKey:loc,validOrgs:valid,orgs,included:valid.length>0});
+    }
+  }
+  return out;
+}
+
+function computeAffected(){
+  if(!diffData)return[];
+  const campMap=new Map();
+  const addedSet=new Set(diffData.added.map(e=>e.diffKey));
+  newEnt.filter(e=>e.included&&addedSet.has(e.diffKey)).forEach(e=>{
+    (S2G[e.state]||[]).forEach(c=>{const k=c+'||G';if(!campMap.has(k))campMap.set(k,{campaign:c,plat:'G',adds:0,removes:0});campMap.get(k).adds++;});
+    (S2B[e.state]||[]).forEach(c=>{const k=c+'||B';if(!campMap.has(k))campMap.set(k,{campaign:c,plat:'B',adds:0,removes:0});campMap.get(k).adds++;});
+  });
+  diffData.removed.forEach(e=>{
+    (S2G[e.state]||[]).forEach(c=>{const k=c+'||G';if(!campMap.has(k))campMap.set(k,{campaign:c,plat:'G',adds:0,removes:0});campMap.get(k).removes++;});
+    (S2B[e.state]||[]).forEach(c=>{const k=c+'||B';if(!campMap.has(k))campMap.set(k,{campaign:c,plat:'B',adds:0,removes:0});campMap.get(k).removes++;});
+  });
+  return [...campMap.values()].filter(v=>v.adds>0||v.removes>0);
+}
+
+function doProcess(){
+  const nz=files.zip?buildZM(csv2obj(files.zip.content)):{};
+  const pz=files.pzip?buildZM(csv2obj(files.pzip.content)):{};
+  newEnt=processPartners(csv2obj(files.new.content),nz);
+  prevEnt=files.prev?processPartners(csv2obj(files.prev.content),pz):[];
+  if(files.prev||files.pzip){
+    const ni=newEnt.filter(e=>e.included),pi=prevEnt.filter(e=>e.included);
+    const ps=new Set(pi.map(e=>e.diffKey)),ns=new Set(ni.map(e=>e.diffKey));
+    diffData={added:ni.filter(e=>!ps.has(e.diffKey)),removed:pi.filter(e=>!ns.has(e.diffKey)),kept:ni.filter(e=>ps.has(e.diffKey)),prevTotal:pi.length};
+  } else diffData=null;
+  affectedAll=computeAffected();
+  geoRes=null;
+  renderSummary();
+  document.getElementById('v0').style.display='none';
+  document.getElementById('post-load').style.display='block';
+  setPStep(1);
+}
+
+function renderSummary(){
+  const inc=newEnt.filter(e=>e.included),excl=newEnt.filter(e=>!e.included);
+  let mh='';
+  if(diffData){
+    mh=`<div class="metric"><div class="mv">${diffData.prevTotal}</div><div class="ml">Previously active</div></div>
+    <div class="metric"><div class="mv bl">${inc.length}</div><div class="ml">Currently active</div></div>
+    <div class="metric"><div class="mv gr">+${diffData.added.length}</div><div class="ml">Added</div></div>
+    <div class="metric"><div class="mv rd">−${diffData.removed.length}</div><div class="ml">Paused</div></div>
+    <div class="metric"><div class="mv wn">${excl.length}</div><div class="ml">Excluded</div></div>`;
+  } else {
+    mh=`<div class="metric"><div class="mv bl">${inc.length}</div><div class="ml">Active cities</div></div>
+    <div class="metric"><div class="mv wn">${excl.length}</div><div class="ml">Excluded</div></div>`;
+  }
+  document.getElementById('metrics').innerHTML=mh;
+
+  const vb=document.getElementById('valbar');
+  if(diffData){
+    const exp=diffData.prevTotal+diffData.added.length-diffData.removed.length,act=inc.length,ok=exp===act;
+    vb.className='val-banner '+(ok?'ok':'err');
+    vb.innerHTML=`${ok?'✓':'⚠'} ${diffData.prevTotal} previous + ${diffData.added.length} added − ${diffData.removed.length} paused = <strong>${exp} expected</strong><span style="margin-left:auto;font-weight:600">${ok?'✓ Matches active locations ('+act+')':'⚠ Mismatch: expected '+exp+' vs '+act+' actual'}</span>`;
+  } else {vb.className='val-banner info';vb.innerHTML='ℹ Load the previous export to see the diff and validation.';}
+
+  const dg2=document.getElementById('diffgrid');
+  if(diffData&&(diffData.added.length||diffData.removed.length)){
+    dg2.style.display='grid';
+    dg2.innerHTML=`
+      <div class="dbox add"><div class="dbox-hd">➕ Cities added (${diffData.added.length})</div><div class="dbox-body">${diffData.added.map(e=>`<div class="ditem">${e.loc}${e.zip?' <span style="color:#888;font-size:12px">('+e.zip+')</span>':''}</div>`).join('')}</div></div>
+      <div class="dbox rem"><div class="dbox-hd">➖ Cities paused (${diffData.removed.length})</div><div class="dbox-body">${diffData.removed.map(e=>`<div class="ditem">${e.loc}${e.zip?' <span style="color:#888;font-size:12px">('+e.zip+')</span>':''}</div>`).join('')}</div></div>`;
+  } else dg2.style.display='none';
+
+  document.getElementById('prevbody').innerHTML=inc.slice(0,60).map(e=>`<div class="prev-row"><div>${e.city}</div><div class="mn">${e.state}</div><div class="zp">${e.zip||'—'}</div><div class="og">${e.validOrgs.join(', ')||'—'}</div></div>`).join('');
+  document.getElementById('geolbl').textContent=`Geocode (${inc.length} locations)`;
+  renderCampList();
+  document.getElementById('dlfsub').textContent=`${inc.length} locations`;
+}
+
+function renderCampList(){
+  const filtered=affectedAll.filter(v=>v.plat===plat);
+  const platName=plat==='G'?'Google':'Bing';
+  document.getElementById('camp-list-title').textContent=`Affected campaigns — ${platName} (${filtered.length})`;
+  document.getElementById('camp-list-body').innerHTML=filtered.length
+    ?filtered.map(v=>`<div class="camp-line"><span>${v.campaign}</span><span class="cl-meta">${v.adds?`<span class="cl-adds">+${v.adds}</span>`:''} ${v.removes?`<span class="cl-rems">−${v.removes}</span>`:''}</span></div>`).join('')
+    :`<div class="ditem" style="padding:12px 14px;color:#bbb">${diffData?'No affected campaigns for '+platName:'Load previous export to detect changes'}</div>`;
+  document.getElementById('dlasub').textContent=`${filtered.length} campaigns`;
+}
+
+function copyCamps(bodyId){
+  const items=document.querySelectorAll('#'+bodyId+' .camp-line span:first-child');
+  const txt=[...items].map(el=>el.textContent).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>{
+    const btns=document.querySelectorAll('.copy-btn');
+    btns.forEach(btn=>{if(btn.closest('.camp-list-wrap')===document.getElementById(bodyId).closest('.camp-list-wrap')){btn.textContent='✓ Copied';setTimeout(()=>{btn.innerHTML='<i class="ti ti-copy"></i> Copy list';},1500);}});
+  });
+}
+
+// ── GEOCODE ──
+function getGRow(city,state,zip){
+  const camps=S2G[state];if(!camps)return null;
+  const name=camps[0],cfg=GC[name];
+  if(cfg.zipOnly)return zip?{campaign:name,radius:cfg.radius,useZip:true,zip}:null;
+  if(cfg.zipMetro){const cl=city.toLowerCase();for(const[m,r] of Object.entries(cfg.zipMetro))if(cl.includes(m))return zip?{campaign:name,radius:r,useZip:true,zip}:null;}
+  return {campaign:name,radius:cfg.radius,useZip:false};
+}
+function getBRows2(state){return(S2B[state]||[]).map(c=>({campaign:c,radius:BC[c].radius}));}
+
+async function geocode(city,state){
+  const key=city+'||'+state;
+  if(geoCache[key])return geoCache[key];
+  await new Promise(r=>setTimeout(r,1150));
+  try{
+    const url=`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city+', '+state+', USA')}&format=json&limit=1&countrycodes=us`;
+    const d=await(await fetch(url,{headers:{'User-Agent':'WinniegeoTool/6.0'}})).json();
+    if(d&&d[0]){const v={lat:parseFloat(d[0].lat),lng:parseFloat(d[0].lon)};geoCache[key]=v;saveCache();return v;}
+  }catch(e){}
+  return null;
+}
+
+async function doGeocode(){
+  setPStep(2);
+  const inc=newEnt.filter(e=>e.included);
+  const gRows=[],bRows=[],errs=[];
+  const upd=(i,t,c)=>{
+    document.getElementById('gbar').style.width=(t?Math.round(i/t*100):0)+'%';
+    document.getElementById('gcity').textContent=c;
+    document.getElementById('gtitle').textContent=`Geocoding... ${i}/${t}`;
+    document.getElementById('ghint').textContent=`Cache: ${Object.keys(geoCache).length} cities stored — already resolved are skipped`;
+  };
+  for(let i=0;i<inc.length;i++){
+    const {city,state,zip}=inc[i];upd(i,inc.length,city+', '+state);
+    const gr=getGRow(city,state,zip);
+    if(gr){
+      if(gr.useZip&&gr.zip)gRows.push({campaign:gr.campaign,radius:gr.radius,type:'zip',zip:gr.zip,city,state,loc:city+', '+state});
+      else if(!gr.useZip){const co=await geocode(city,state);if(co)gRows.push({campaign:gr.campaign,radius:gr.radius,type:'city',lat:co.lat,lng:co.lng,city,state,loc:city+', '+state});else errs.push({city,state,platform:'Google'});}
+    }
+    for(const bc of getBRows2(state)){
+      if(zip)bRows.push({campaign:bc.campaign,radius:bc.radius,type:'zip',zip,city,state,loc:city+', '+state});
+      else{const co=await geocode(city,state);if(co)bRows.push({campaign:bc.campaign,radius:bc.radius,type:'city',lat:co.lat,lng:co.lng,city,state,loc:city+', '+state});else errs.push({city,state,platform:'Bing'});}
+    }
+  }
+  upd(inc.length,inc.length,'Done');
+  document.getElementById('gtitle').textContent='✓ Geocoding complete';
+  geoRes={googleRows:gRows,bingRows:bRows,errors:errs};
+  setTimeout(()=>{renderDownload();setPStep(3);},600);
+}
+
+function renderDownload(){
+  const {googleRows,bingRows,errors}=geoRes;
+  const inc=newEnt.filter(e=>e.included);
+  const rows=plat==='G'?googleRows:bingRows;
+  let mh=`<div class="metric"><div class="mv bl">${inc.length}</div><div class="ml">Final locations</div></div>
+    <div class="metric"><div class="mv">${rows.length}</div><div class="ml">${plat==='G'?'Google':'Bing'} rows</div></div>`;
+  if(errors.length)mh+=`<div class="metric"><div class="mv rd">${errors.length}</div><div class="ml">No geocode</div></div>`;
+  document.getElementById('dlmetrics').innerHTML=mh;
+
+  const dvb=document.getElementById('dlvalbar');
+  if(diffData){
+    const exp=diffData.prevTotal+diffData.added.length-diffData.removed.length,act=inc.length,ok=exp===act;
+    dvb.style.display='flex';dvb.className='val-banner '+(ok?'ok':'err');
+    dvb.innerHTML=`${ok?'✓':'⚠'} ${diffData.prevTotal} + ${diffData.added.length} − ${diffData.removed.length} = <strong>${exp} expected</strong><span style="margin-left:auto;font-weight:600">${ok?'Matches ('+act+')':'Mismatch: '+exp+' expected vs '+act+' actual'}</span>`;
+  }
+
+  const filtered=affectedAll.filter(v=>v.plat===plat);
+  const platName=plat==='G'?'Google':'Bing';
+  document.getElementById('dl-camp-title').textContent=`Affected campaigns — ${platName} (${filtered.length})`;
+  document.getElementById('dl-camp-body').innerHTML=filtered.length
+    ?filtered.map(v=>`<div class="camp-line"><span>${v.campaign}</span><span class="cl-meta">${v.adds?`<span class="cl-adds">+${v.adds}</span>`:''} ${v.removes?`<span class="cl-rems">−${v.removes}</span>`:''}</span></div>`).join('')
+    :`<div class="ditem" style="padding:12px 14px;color:#bbb">No affected campaigns</div>`;
+
+  const dlWrap=document.getElementById('dl-cards-wrap');
+  if(plat==='G'){
+    dlWrap.innerHTML=`<div class="dl-grid2">
+      <div class="dl-card" onclick="dlGoogle()"><div class="dci"><i class="ti ti-brand-google"></i></div><h3>Google Ads Editor</h3><p>${googleRows.length} locations</p><div class="dc-btn"><i class="ti ti-download"></i> Download CSV</div></div>
+      <div class="dl-card" onclick="dlFiltered()"><div class="dci"><i class="ti ti-filter"></i></div><h3>Filtered partners</h3><p>${inc.length} cities</p><div class="dc-btn"><i class="ti ti-download"></i> Download CSV</div></div>
+    </div>`;
+  } else {
+    dlWrap.innerHTML=`<div class="dl-grid2">
+      <div class="dl-card" onclick="dlBing()"><div class="dci"><i class="ti ti-brand-windows"></i></div><h3>Microsoft / Bing Ads</h3><p>${bingRows.length} locations</p><div class="dc-btn"><i class="ti ti-download"></i> Download CSV</div></div>
+      <div class="dl-card" onclick="dlFiltered()"><div class="dci"><i class="ti ti-filter"></i></div><h3>Filtered partners</h3><p>${inc.length} cities</p><div class="dc-btn"><i class="ti ti-download"></i> Download CSV</div></div>
+    </div>`;
+  }
+  document.getElementById('errwrap').innerHTML=errors.length
+    ?`<div class="err-box"><h4>⚠ Not geocoded (${errors.length})</h4>${errors.map(e=>`<div class="err-item">${e.city}, ${e.state} [${e.platform}]</div>`).join('')}</div>`:'';
+}
+
+// ── CSV BUILDERS ──
+function buildGoogleCSV(){
+  const lines=['Campaign,Location,Radius (mi),Type'];
+  geoRes.googleRows.forEach(r=>{if(r.type==='zip')lines.push(`"${r.campaign}","${r.zip}","${r.radius}","Zip Code"`);else lines.push(`"${r.campaign}","${r.city}, ${r.state}, USA","${r.radius}","Proximity"`);});
+  return lines.join('\n');
+}
+function buildBingCSV(){
+  const lines=['Campaign,Location,Radius,Unit,Target'];
+  geoRes.bingRows.forEach(r=>{if(r.type==='zip')lines.push(`"${r.campaign}","${r.zip}","${r.radius}","mi","Postal Code"`);else lines.push(`"${r.campaign}","${r.city}, ${r.state}","${r.radius}","mi","City"`);});
+  return lines.join('\n');
+}
+function buildAffectedCSV(){
+  const filtered=affectedAll.filter(v=>v.plat===plat);
+  const lines=['Campaign,Platform'];
+  filtered.forEach(v=>lines.push(`"${v.campaign}","${v.plat==='G'?'Google':'Bing'}"`));
+  return lines.join('\n');
+}
+function buildFilteredCSV(){
+  const inc=newEnt.filter(e=>e.included);
+  const lines=['Location,Postal Code,Organizations'];
+  inc.forEach(e=>lines.push(`"${e.loc}","${e.zip||''}","${e.validOrgs.join(', ')}"`));
+  return lines.join('\n');
+}
+function dl(c,n){const b=new Blob(['\uFEFF'+c],{type:'text/csv;charset=utf-8;'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;a.click();URL.revokeObjectURL(u);}
+function dlGoogle(){if(!geoRes)return;dl(buildGoogleCSV(),'winnie-google-locations.csv');}
+function dlBing(){if(!geoRes)return;dl(buildBingCSV(),'winnie-bing-locations.csv');}
+function dlAffected(){const csv=buildAffectedCSV();if(csv.split('\n').length<=1){alert('No affected campaigns — load the previous export first.');return;}dl(csv,'winnie-affected-campaigns.csv');}
+function dlFiltered(){dl(buildFilteredCSV(),'winnie-partners-filtered.csv');}
+
+// ── NAVIGATION ──
+function setPStep(n){
+  ['v1','v2','v3'].forEach((id,i)=>{document.getElementById(id).style.display=i+1===n?'block':'none';});
+  ['ps1','ps2','ps3'].forEach((id,i)=>{const el=document.getElementById(id);el.className='stp'+(i+1<n?' done':i+1===n?' on':'');el.querySelector('.snum').textContent=i+1<n?'✓':(i+2);});
+  updateCacheCount();
+}
+function backToLoad(){
+  document.getElementById('post-load').style.display='none';
+  document.getElementById('v0').style.display='block';
+}
+function resetAll(){
+  files={new:null,zip:null,prev:null,pzip:null};
+  newEnt=[];prevEnt=[];diffData=null;geoRes=null;affectedAll=[];
+  ['new','zip','prev','pzip'].forEach(k=>{
+    const dz=document.getElementById('dz-'+k);if(dz)dz.classList.remove('loaded');
+    const labels={new:'YYYY-MM-DD-partners.csv',zip:'Zip Codes MM-DD.csv',prev:'Previous partners CSV',pzip:'Previous zip codes CSV'};
+    const nl=document.getElementById('nl-'+k);if(nl)nl.textContent=labels[k];
+    const fi=document.getElementById('f-'+k);if(fi)fi.value='';
+  });
+  document.getElementById('btnproc').disabled=true;
+  document.getElementById('modehint').textContent='';
+  document.getElementById('dlvalbar').style.display='none';
+  document.getElementById('post-load').style.display='none';
+  document.getElementById('v0').style.display='block';
+  updateCacheCount();
+}
+</script>
+</body>
+</html>
